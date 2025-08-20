@@ -1,81 +1,67 @@
-# Voting DAO Smart Contract Project
-This project implements a DAO (Decentralized Autonomous Organization) governance system using OpenZeppelin contracts, including:
-- ERC20Votes token for voting power.
-- Governor contract for proposal lifecycle.
-- Timelock controller for executing proposals with a delay.
+# Governance DAO Project
 
 
-## Contracts
+## Overview
+This project is a Solidity-based Governance DAO system, including a voting token, a Governor contract, and a Timelock contract to handle delayed executions of proposals.
 
 
-### VotingToken.sol
-An ERC20 token with voting capabilities (ERC20Votes).
-- **Constructor**: Mints initial tokens to a specified recipient.
-- **Mint Function**: Allows the owner to mint more tokens.
-- **_update Override**: Ensures vote tracking during transfers.
-- **Nonces Function**: Supports ERC20Permit for signed approvals.
+### Contracts
 
 
-### MyGovernor.sol
-- Manages proposals: propose, vote, queue, execute, cancel.
-- Integrates with TimelockController.
-- Tracks proposal states and ensures correct permissions.
+1. **VotingToken.sol**
+- ERC20 token with voting capabilities.
+- Inherits `ERC20Votes` for delegation-based voting.
+- Minting allowed by the owner.
+- Tracks vote changes on transfers automatically.
+- Supports permit functionality (EIP-2612).
 
 
-### Box.sol
-- Example contract used in proposals.
-- Stores a number, which can be changed via proposals.
+2. **MyGovernor.sol**
+- Custom Governor contract to manage proposals, voting, queuing, and cancellation.
+- Integrates with `VotingToken` to handle voting power.
+- Supports proposal cancellation and queuing.
+- Interacts with the Timelock contract for delayed execution.
 
 
-## Tests
+3. **TimeLock.sol**
+- Implements a timelock mechanism for proposal execution.
+- Ensures a minimum delay before executing any queued proposal.
+- Tracks pending, executed, and canceled operations.
+- Works with `MyGovernor` to enforce secure governance execution.
 
 
-- **VotingToken Tests**
-- `testVotesUpdateOnTransfer`: Ensures votes update when tokens are transferred.
-- `testNonces`: Checks that nonces are tracked correctly.
-- **Governor Tests**
-- `testCancelerCanCancelExecutionIfFindAnyVulnerability`: Tests cancellation of queued proposals.
+4. **Box.sol**
+- Example contract to demonstrate governance actions.
+- Stores a number as a test for executing proposals.
 
 
-## Running Tests
-
-
-1. Install dependencies:
-```bash
-forge install
-```
-2. Run tests:
-```bash
-forge test
-```
+## Testing
+- Written in Forge (Foundry) framework.
+- Full coverage tests for all contracts.
+- VotingToken tests include transfers, delegation, and vote tracking.
+- Governor tests include propose, vote, queue, cancel, and execute flow.
+- TimeLock tests cover minimum delay and operation states.
 
 
 ## Coverage
-Run coverage to ensure sufficient test coverage:
-```bash
-forge coverage
-```
+| Contract | Lines | Statements | Branches | Functions |
+|------------------|-------|------------|----------|----------|
+| Box.sol | 100% | 100% | 100% | 100% |
+| MyGovernor.sol | 100% | 100% | 100% | 100% |
+| VotingToken.sol | 100% | 100% | 100% | 100% |
+| Total | 100% | 100% | 100% | 100% |
 
 
-Coverage report example:
-```
-| File | % Lines | % Statements | % Branches | % Funcs |
-|---------------------|---------|--------------|------------|---------|
-| src/Box.sol | 100% | 100% | 100% | 100% |
-| src/MyGovernor.sol | 100% | 100% | 100% | 100% |
-| src/VotingToken.sol | 50% | 40% | 100% | 50% |
-```
+## Features
+- Full governance cycle: propose, vote, queue, execute, cancel.
+- TimeLock ensures proposals cannot be executed immediately.
+- ERC20 token with voting delegation and permit support.
+- Test coverage ensures contract reliability.
 
 
 ## Usage
-
-
-1. Deploy `VotingToken` and mint initial tokens.
-2. Deploy `MyGovernor` with `VotingToken` and `TimelockController` addresses.
-3. Users can delegate votes, propose actions, vote, and execute proposals after the timelock delay.
-
-
-## Notes
-- Permit functionality allows off-chain approval using signatures.
-- Timelock ensures delayed execution of proposals for security.
-- The project uses Foundry for testing and coverage.
+1. Deploy `VotingToken` and mint tokens to users.
+2. Deploy `TimeLock` with the desired min delay.
+3. Deploy `MyGovernor` linked to `VotingToken` and `TimeLock`.
+4. Users delegate votes, propose, vote, and execute proposals through `MyGovernor`.
+5. `TimeLock` ensures security for delayed executions.
